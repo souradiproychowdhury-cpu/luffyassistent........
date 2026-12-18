@@ -61,150 +61,33 @@
   const topicBgImgEl = document.getElementById('topicBgImg');
   const topicBgTitleEl = document.getElementById('topicBgTitle');
   const topicBgQuoteEl = document.getElementById('topicBgQuote');
-  const catPos = document.getElementById('catPos');
-  const catBob = document.getElementById('catBob');
-  const catShadow = document.getElementById('catShadow');
-  const tail = document.getElementById('tail');
-
-  // ---------- DRAG TO MOVE ANYWHERE (works on phone, tablet, laptop) ----------
-  // Cat size now comes from the ACTUAL rendered box (CSS uses clamp()/vw so
-  // it scales itself down on small phones and up a bit on big screens),
-  // never a hardcoded pixel constant — so drag bounds stay correct no
-  // matter the device or window size.
-  function catSize(){
-    return { w: catPos.offsetWidth || 210, h: catPos.offsetHeight || 230 };
-  }
-
-  let dragging=false, offX=0, offY=0;
-  let curX=0, curY=0;
-  let hasDragged=false; // once the person drags her, stop auto-recentering on resize
 
   function clamp(v,min,max){ return Math.max(min, Math.min(max,v)); }
-  function setPos(x,y){
-    const bounds = wrap.getBoundingClientRect();
-    const { w:catW, h:catH } = catSize();
-    curX = clamp(x, -catW*0.14, bounds.width - catW + catW*0.14);
-    curY = clamp(y, -catH*0.09, bounds.height - catH + catH*0.04);
-    catPos.style.transform = `translate(${curX}px, ${curY}px)`;
-    const shadowScale = clamp(1 - (curY / bounds.height) * 0.3, 0.6, 1.15);
-    catShadow.style.left = (curX + catW*0.214) + 'px';
-    catShadow.style.top = (curY + catH*0.930) + 'px';
-    catShadow.style.width = (catW*0.571*shadowScale) + 'px';
-  }
-  // Start her roughly centred-low in whatever space is available, instead
-  // of a fixed pixel spot that could sit off-screen on a small phone.
-  function placeCatDefault(){
-    const bounds = wrap.getBoundingClientRect();
-    const { w:catW, h:catH } = catSize();
-    setPos(bounds.width*0.55 - catW/2, bounds.height*0.52 - catH/2);
-  }
-  placeCatDefault();
 
-  catPos.addEventListener('pointerdown', (e)=>{
-    dragging = true;
-    hasDragged = true;
-    catPos.classList.add('dragging');
-    const r = catPos.getBoundingClientRect();
-    offX = e.clientX - r.left;
-    offY = e.clientY - r.top;
-    catPos.setPointerCapture(e.pointerId);
-  });
-  catPos.addEventListener('pointermove', (e)=>{
-    if(!dragging) return;
-    const bounds = wrap.getBoundingClientRect();
-    setPos(e.clientX - bounds.left - offX, e.clientY - bounds.top - offY);
-  });
-  window.addEventListener('pointerup', ()=>{ dragging=false; catPos.classList.remove('dragging'); });
-
-  // Any device, any orientation: when the window/viewport size changes
-  // (rotating a phone, resizing a browser window on a laptop, a phone's
-  // browser chrome sliding away), keep Mochi on-screen. If she hasn't been
-  // dragged yet, re-center her proportionally; either way, re-clamp so
-  // she never ends up stuck off-screen.
-  let resizeTimer = null;
-  function handleViewportChange(){
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(()=>{
-      if(hasDragged) setPos(curX, curY);
-      else placeCatDefault();
-    }, 120);
-  }
-  window.addEventListener('resize', handleViewportChange);
-  window.addEventListener('orientationchange', handleViewportChange);
-  if(window.visualViewport){
-    window.visualViewport.addEventListener('resize', handleViewportChange);
-  }
-
-  // ---------- EYES TRACK CURSOR ----------
-  const eyeL = document.getElementById('eyeLPupil');
-  const eyeR = document.getElementById('eyeRPupil');
-  let mouseX = window.innerWidth/2, mouseY = window.innerHeight/2;
-  wrap.addEventListener('pointermove', (e)=>{ mouseX = e.clientX; mouseY = e.clientY; });
-
-  function updateEyes(){
-    const r = catPos.getBoundingClientRect();
-    const headCx = r.left + r.width*0.5, headCy = r.top + r.height*0.42;
-    const dx = mouseX - headCx, dy = mouseY - headCy;
-    const ang = Math.atan2(dy, dx);
-    const dist = Math.min(3.2, Math.hypot(dx,dy)/40);
-    const ox = Math.cos(ang)*dist, oy = Math.sin(ang)*dist;
-    eyeL.setAttribute('transform', `translate(${ox},${oy})`);
-    eyeR.setAttribute('transform', `translate(${ox},${oy})`);
-    requestAnimationFrame(updateEyes);
-  }
-  updateEyes();
-
-  // ---------- BLINK ----------
-  const eyelids = document.getElementById('eyelids');
-  function blink(){
-    eyelids.style.transform = 'scaleY(1)';
-    setTimeout(()=>{ eyelids.style.transform = 'scaleY(0)'; }, 120);
-    setTimeout(blink, 2200 + Math.random()*2600);
-  }
-  eyelids.style.transform = 'scaleY(0)';
-  setTimeout(blink, 1800);
-
-  // ---------- LIP-SYNC MOUTH ----------
-  const mouthGroup = document.getElementById('mouthGroup');
-  const tongue = document.getElementById('tongue');
-  const VISEMES = {
-    closed: 'scale(1,0.08)',
-    small:  'scale(0.7,0.32)',
-    mid:    'scale(0.95,0.7)',
-    wide:   'scale(1.05,1.05)',
-    flat:   'scale(1.35,0.4)'
-  };
+  // ---------- LUFFY DISPLAY ADAPTERS ----------
+  // The character display is rendered on #luffySky / #luffySea via
+  // luffy-stage.js (exposing window.luffyEngine). Keep the assistant's
+  // talking/viseme/dancing hooks wired so lip-sync and all commands work.
   const talkCycle = ['small','mid','wide','mid','flat','small','wide'];
-  let cycleTimer = null, cycleIdx = 0;
-
   function setViseme(name){
-    mouthGroup.style.transform = VISEMES[name];
-    tongue.style.opacity = (name==='wide'||name==='mid') ? '1' : '0';
+    if(window.luffyEngine) window.luffyEngine.pulseMouth(name);
   }
-  setViseme('closed');
-
-  function startTalking(intervalMs){
-    cycleIdx = 0;
-    clearInterval(cycleTimer);
-    cycleTimer = setInterval(()=>{
-      setViseme(talkCycle[cycleIdx % talkCycle.length]);
-      cycleIdx++;
-    }, intervalMs || (110 + Math.random()*40));
+  function startTalking(){
+    if(window.luffyEngine) window.luffyEngine.setTalking(true);
   }
   function stopTalking(){
-    clearInterval(cycleTimer);
-    setViseme('closed');
+    if(window.luffyEngine) window.luffyEngine.setTalking(false);
   }
 
-  // ---------- DANCE ----------
   let danceTimer = null;
   function startDancing(){
-    catBob.classList.add('dancing');
-    tail.classList.add('dancingTail');
+    if(window.luffyEngine){
+      window.luffyEngine.gust();
+      window.luffyEngine.laugh();
+    }
   }
   function stopDancing(){
-    catBob.classList.remove('dancing');
-    tail.classList.remove('dancingTail');
+    // Luffy's gust/laugh sequences return to idle automatically.
   }
   function danceFor(ms){
     startDancing();
@@ -346,39 +229,43 @@
     }, msToNextHour);
   })();
 
-  // ---------- VOICE SELECTION (force a female-sounding voice) ----------
-  // Name fragments commonly used by browsers/OSes for their female English voices.
+  // ---------- VOICE SELECTION (force a boy/male-sounding voice) ----------
+  // Name fragments commonly used by browsers/OSes for their male English voices.
+  const MALE_VOICE_HINTS = [
+    'male','david','mark','james','daniel','alex','fred','george','guy',
+    'ryan','tom','oliver','arthur','eric','liam','brian','christopher',
+    'andrew','steffan','ravi','prabhat','google uk english male'
+  ];
+  // Name fragments that indicate a female voice, to actively avoid.
   const FEMALE_VOICE_HINTS = [
     'female','zira','samantha','victoria','susan','karen','moira','tessa',
     'fiona','veena','allison','ava','serena','kate','emma','joanna','salli',
     'kimberly','ivy','aria','jenny','michelle','sonia','libby','maisie',
-    'google uk english female','google us english','google english female',
-    'flo','nicky','shelley'
-  ];
-  // Name fragments that indicate a male voice, to actively avoid.
-  const MALE_VOICE_HINTS = [
-    'male','david','mark','james','daniel','alex','fred','george','guy',
-    'ryan','tom','oliver','arthur','eric','google uk english male'
+    'google uk english female','google english female','flo','nicky','shelley'
   ];
 
   let selectedVoice = null;
-  function pickFemaleVoice(){
+  function pickBoyVoice(){
     const voices = window.speechSynthesis.getVoices();
     if(!voices || !voices.length) return null;
 
-    // 1) explicit female flag / name match
-    let match = voices.find(v => FEMALE_VOICE_HINTS.some(h => v.name.toLowerCase().includes(h)));
+    // 1) explicit male flag / name match in English
+    let match = voices.find(v => /^en/i.test(v.lang) && MALE_VOICE_HINTS.some(h => v.name.toLowerCase().includes(h)));
     if(match) return match;
 
-    // 2) any English voice that ISN'T flagged as male (best-effort guess)
-    match = voices.find(v => /^en/i.test(v.lang) && !MALE_VOICE_HINTS.some(h => v.name.toLowerCase().includes(h)));
+    // 2) any male voice match
+    match = voices.find(v => MALE_VOICE_HINTS.some(h => v.name.toLowerCase().includes(h)));
     if(match) return match;
 
-    // 3) any voice at all that isn't obviously male
-    match = voices.find(v => !MALE_VOICE_HINTS.some(h => v.name.toLowerCase().includes(h)));
+    // 3) any English voice that ISN'T flagged as female
+    match = voices.find(v => /^en/i.test(v.lang) && !FEMALE_VOICE_HINTS.some(h => v.name.toLowerCase().includes(h)));
+    if(match) return match;
+
+    // 4) any voice at all that isn't obviously female
+    match = voices.find(v => !FEMALE_VOICE_HINTS.some(h => v.name.toLowerCase().includes(h)));
     return match || voices[0];
   }
-  function refreshVoice(){ selectedVoice = pickFemaleVoice() || selectedVoice; }
+  function refreshVoice(){ selectedVoice = pickBoyVoice() || selectedVoice; }
   if('speechSynthesis' in window){
     refreshVoice();
     window.speechSynthesis.onvoiceschanged = refreshVoice;
@@ -400,8 +287,8 @@
     if(!('speechSynthesis' in window)){ setStatus('speech synthesis not supported here','error'); return; }
     if(!selectedVoice) refreshVoice();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = opts.rate || 1.0;
-    utter.pitch = opts.pitch || 1.35;
+    utter.rate = opts.rate || 1.04;
+    utter.pitch = opts.pitch || 1.08;
     utter.volume = clamp(masterVolume / 100, 0, 1);
     if(selectedVoice) utter.voice = selectedVoice;
     utter.onstart = ()=>{ startTalking(); if(opts.dance) startDancing(); setStatus(opts.statusMsg || 'speaking \u2026','active'); };
@@ -416,7 +303,7 @@
   // Original made-up melody + original made-up lyrics — not a copyrighted song.
   function singOriginalTune(){
     setStatus('humming a little tune \u2026','active');
-    const lyrics = "La la la, I'm Mochi the cat, dancing on your screen, isn't that neat!";
+    const lyrics = "La la la, I'm Luffy the pirate boy, dancing on your screen, isn't that neat!";
     let audioCtx;
     try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
     const notes = [392,440,494,523,494,440,392,349,392,440,494,523,587,523,440,392];
@@ -440,7 +327,7 @@
     }
     setTimeout(()=>{
       stopTalking(); stopDancing();
-      speakBack(lyrics, {rate:1.05, pitch:1.4, statusMsg:'singing \u2026', dance:true});
+      speakBack(lyrics, {rate:1.06, pitch:1.12, statusMsg:'singing \u2026', dance:true});
     }, (audioCtx ? t*1000 : 0) + 200);
   }
 
@@ -682,6 +569,29 @@
       .trim();
   }
 
+  // Resolves a topic to Wikipedia's REST summary, falling back to opensearch
+  // when the spoken query is lowercase, partial, or slightly misspelled.
+  async function fetchWikiSummary(topic){
+    if(!topic) return null;
+    try{
+      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
+      if(res.ok){
+        const data = await res.json();
+        if(data && data.type !== 'disambiguation') return data;
+      }
+    }catch(e){}
+    try{
+      const sRes = await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&namespace=0&format=json&origin=*`);
+      if(!sRes.ok) return null;
+      const sData = await sRes.json();
+      const bestTitle = sData && sData[1] && sData[1][0];
+      if(!bestTitle) return null;
+      const r2 = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`);
+      if(!r2.ok) return null;
+      return await r2.json();
+    }catch(e){ return null; }
+  }
+
   // Looks the topic up on Wikipedia purely for its photo + a short caption
   // line ("saying") to show alongside it. Safe to call even when the answer
   // itself came from elsewhere (e.g. your own AI backend).
@@ -689,9 +599,8 @@
     const topic = extractTopic(question);
     if(!topic) return;
     try{
-      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
-      if(!res.ok) return;
-      const data = await res.json();
+      const data = await fetchWikiSummary(topic);
+      if(!data) return;
       const img = pickTopicImage(data);
       if(!img) return;
       const caption = data.description || (data.extract ? data.extract.split('. ')[0] : '');
@@ -875,15 +784,11 @@
   }
 
   async function askWikipedia(question){
-    const topic = question
-      .replace(/^(who is|what is|what's|tell me about|who was|what are)\s+/i, '')
-      .replace(/\?$/,'')
-      .trim();
+    const topic = extractTopic(question);
     if(!topic){ speakBack("I'm not sure what you're asking about."); return; }
     try{
-      const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
-      if(!res.ok) throw new Error('not found');
-      const data = await res.json();
+      const data = await fetchWikiSummary(topic);
+      if(!data) throw new Error('not found');
       const extract = data.extract ? data.extract.split('. ').slice(0,2).join('. ') : null;
       if(extract){
         speakBack(extract, {statusMsg:'answering \u2026'});
@@ -1903,7 +1808,7 @@
     }
     if(COMPLIMENTS.some(c=>t.includes(c))){
       danceFor(2500);
-      speakBack("Aww, thank you! *purrs*", {dance:true});
+      speakBack("Shishishi, thank you!", {dance:true});
       return;
     }
     if(/^(who|what|when|where|why|how|is|are|does|do)\b.*\?*$/.test(t) || t.includes('tell me about')){
@@ -1963,13 +1868,12 @@
   // speechSynthesis to actually make sound after a user gesture on the page,
   // so we try immediately, and if that's blocked we say it on the very
   // first tap/click/keypress anywhere in the app instead.
-  const INTRO_LINE = "Hi, I'm Mochi, your AI cat! I can search the web, tell jokes, sing, dance, and more \u2014 just tap the mic and talk to me. How can I help you today?";
+  const INTRO_LINE = "Hi, I'm Luffy, an AI boy! I can search the web, tell jokes, sing, dance, and more \u2014 just tap the mic and talk to me. How can I help you today?";
   let introSpoken = false;
   function playIntro(){
     if(introSpoken) return;
     introSpoken = true;
-    danceFor(2500);
-    speakBack(INTRO_LINE, {statusMsg:'saying hello \u2026', dance:true});
+    speakBack(INTRO_LINE, {statusMsg:'saying hello \u2026'});
   }
   // Show the greeting as text right away.
   transcriptText.textContent = INTRO_LINE;
