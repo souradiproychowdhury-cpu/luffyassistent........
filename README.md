@@ -1,74 +1,131 @@
-# 🐱 Mochi — AI Virtual Companion
+# 🏴‍☠️ LUFFY — AI Voice Companion
 
-Mochi is an interactive AI virtual companion that combines voice interaction, AI assistance, camera analysis, weather, news, navigation, music, and useful device features in a cute animated cat interface.
+<p align="center">
+  <img src="https://img.shields.io/badge/Project-AI%20Voice%20Assistant-7C3AED?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Status-Live-22C55E?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Interface-Interactive-06B6D4?style=for-the-badge" />
+</p>
 
-## ✨ Features
+<p align="center">
+  <b>Your Friendly AI Companion for Everyday Tasks!</b>
+</p>
 
-* 🎙️ Voice-based AI conversations
-* 🤖 Claude AI integration for open-ended Q&A
-* 📷 AI Camera for image/photo analysis
-* 🌤️ Live weather using location
-* 📰 Live news headlines
-* 🗺️ Google Maps directions
-* 🎵 YouTube & Spotify music support
-* 📅 Interactive calendar
-* 🆘 Nearby emergency help
-* 🔋 Device information and settings
-* 🐱 Animated, draggable Mochi with blinking, talking and dancing animations
-* 📱 Responsive design for desktop and mobile
+<p align="center">
+  🌐 <a href="https://souradiproychowdhury-cpu.github.io/luffyassistent......../">Live Demo</a>
+</p>
 
-## 🛠️ Tech Stack
+---
 
-* HTML5
-* CSS3
-* JavaScript
-* Node.js + Express
-* Claude API
-* Open-Meteo API
-* Google Maps
-* YouTube/Spotify embeds
-* Browser Web APIs
+## 🌊 About The Project
 
-## 🚀 Setup
+**LUFFY** is an interactive, voice-controlled personal assistant designed to make everyday digital tasks easier, smarter, and more engaging.
 
-### Frontend
+Inspired by the adventurous spirit of Luffy, this project combines voice interaction, an animated companion, AI-powered camera analysis, and useful everyday utilities into a single interactive web experience.
 
-Open the project in a browser or serve it using a local web server.
+Users can communicate through voice commands and access features such as navigation, translation, weather updates, device utilities, music, news, and emergency assistance.
 
-### AI Backend
+## ✨ Key Features
+
+- 🎙️ **Voice Assistant:** Interact with Luffy using voice commands.
+- 🌐 **Smart Translation:** Translate languages, including Bengali.
+- 🗺️ **Navigation & Directions:** Get directions and access Google Maps.
+- 📱 **Device Utilities:** Check battery percentage and control supported device functions.
+- ⏰ **Alarm Management:** Set alarms using voice commands.
+- 📞 **Calling Assistance:** Trigger calls to contacts through supported device integrations.
+- 📸 **AI Camera:** Capture photos or upload files for AI-powered analysis.
+- 🔎 **Smart Search:** Search for information through Google.
+- 🌤️ **Weather Updates:** Access weather information.
+- 📰 **Latest News:** View news headlines.
+- 🎵 **Music Integration:** Access Spotify-related functionality.
+- 🚨 **Emergency Assistance:** Find nearby emergency help using Google Maps.
+- ⚙️ **Device Settings:** Access supported device settings.
+- 🎭 **Interactive Companion:** Enjoy animations and interactions, including singing, dancing, and playful character responses.
+- 📅 **Calendar:** Access calendar-related functionality.
+
+## 🛠️ Technologies
+
+The project is a browser-based interactive application. Update this section to match the exact dependencies in your source code.
+
+- HTML5
+- CSS3
+- JavaScript
+- Web Speech API / Browser Speech Capabilities (where supported)
+- Browser Geolocation API (where permitted)
+- Google Maps integration
+- AI-powered image analysis integration
+- Spotify integration
+
+## 💡 Example Voice Commands
+
+Try speaking commands such as:
+
+- "Translate hi to Bengali"
+- "Directions from home to airport"
+- "Battery percent"
+- "Flashlight on"
+- "Set alarm for 7:30 am"
+- "Call mom"
+- "Help"
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
 
 ```bash
-npm install express cors node-fetch dotenv
-node server-example.js
+git clone https://github.com/souradiproychowdhury-cpu/luffyassistent.git
 ```
 
-Create a `.env` file:
+### 2. Open the project
 
-```env
-ANTHROPIC_API_KEY=your_api_key_here
+```bash
+cd luffyassistent
 ```
 
-Then set your backend URL in `script.js`:
+### 3. Run locally
 
-```javascript
-AI_BACKEND_URL: "https://your-backend-url.com"
-```
+Open the project's `index.html` file in a browser, or use the VS Code Live Server extension if the project uses a static frontend.
 
-## 🔐 Security
+### 4. Deployment
 
-The Claude API key must stay on the backend and should **never be placed in frontend JavaScript**.
+The project is hosted using GitHub Pages.
 
-## 📁 Main Files
+To deploy updates:
+1. Push your updated source code to GitHub.
+2. Open repository Settings.
+3. Navigate to Pages.
+4. Configure the deployment branch and folder.
+5. Access your published website.
 
-```text
-├── index.html
-├── style.css
-├── script.js
-├── server-example.js
-├── package.json
-└── .env
-```
+## 🎯 Project Goal
 
-## 📌 Note
+The goal of LUFFY is to create a more natural and engaging way for people to interact with technology through voice commands, AI capabilities, and an interactive digital companion.
 
-Some features depend on browser permissions and external APIs. Basic functionality can work without the AI backend, while Claude-powered conversations and advanced image analysis require the backend configuration.
+## 🔮 Future Improvements
+
+- More advanced conversational AI.
+- Improved multilingual voice recognition.
+- Better cross-device compatibility.
+- Personalized voice commands.
+- Expanded smart-home and device integrations.
+- Improved AI image understanding.
+- More interactive companion animations.
+
+## 👨‍💻 Developer
+
+**Souradip Roy Chowdhury**
+
+CSE Student | AI & Web Developer
+
+- GitHub: [@souradiproychowdhury-cpu](https://github.com/souradiproychowdhury-cpu)
+- LinkedIn: [Souradip Roy Chowdhury](https://linkedin.com/in/souradip-rc)
+- Portfolio: [Visit My Portfolio](https://portfilonew-t7na.vercel.app/)
+
+---
+
+<p align="center">
+  ⭐ If you like this project, consider giving it a star!
+</p>
+
+<p align="center">
+  <b>Set Sail with LUFFY! 🏴‍☠️</b>
+</p>
